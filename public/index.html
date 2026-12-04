@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بديل ستور — محرك البحث عن بدائل تطبيقات App Store</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .app-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="glass-nav sticky top-0 z-30 border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900">بديل ستور</span>
+          <span class="hidden sm:inline-block text-xs text-slate-500 mr-2 border-r border-slate-300 pr-2">دليل البدائل الذكي لتطبيقات iOS</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnOpenSaved" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="bookmark" class="w-4 h-4 text-blue-600"></i>
+          <span>المحفوظات</span>
+          <span id="savedCountBadge"
+            class="bg-blue-100 text-blue-700 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button id="btnOpenSuggest" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">اقترح بديلاً</span>
+          <span class="sm:hidden">اقترح</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Smart Search -->
+  <section class="bg-gradient-to-b from-white to-slate-50 border-b border-slate-200/70 pt-8 pb-7 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto text-center">
+      <div
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-4 border border-blue-100">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>البحث بالتشابه الوظيفي في App Store</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
+        اعثر على البديل الأنسب لأي تطبيق في App Store
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mb-6">
+        ابحث باسم التطبيق الذي تستخدمه أو اكتب الوظيفة التي تحتاجها (مثل: مشغل وسائط، تدوين ملاحظات، تعديل صور)، وقارن بين البدائل المجانية والمدفوعة ومفتوحة المصدر.
+      </p>
+
+      <!-- Search Mode Switch -->
+      <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 mb-4">
+        <button id="modeByApp" type="button"
+          class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm">
+          لدي تطبيق وأبحث عن بديل
+        </button>
+        <button id="modeByFunc" type="button"
+          class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          أبحث حسب وظيفة البرنامج
+        </button>
+      </div>
+
+      <!-- Search Input Box -->
+      <form id="searchForm" class="relative max-w-2xl mx-auto">
+        <div
+          class="flex items-center bg-white border-2 border-slate-200 focus-within:border-blue-500 rounded-2xl shadow-sm p-1.5 transition">
+          <div class="pr-3 pl-2 text-slate-400">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <input id="searchInput" type="text" placeholder="مثال: VLC، مشغل وسائط، بديل Notion، تعديل صور..."
+            class="w-full py-2.5 px-1 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent" />
+          <button id="btnClearSearch" type="button" class="hidden p-2 text-slate-400 hover:text-slate-600"
+            title="مسح البحث">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <button type="submit"
+            class="px-4 sm:px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shrink-0">
+            ابحث
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Functional Examples -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+        <span class="text-slate-500 font-medium">جرب سريعاً:</span>
+        <button type="button" data-quick-query="VLC" data-quick-mode="app"
+          class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 font-medium transition shadow-2xs">
+          🎬 بدائل VLC (مشغل وسائط)
+        </button>
+        <button type="button" data-quick-query="مشغل وسائط" data-quick-mode="func"
+          class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 font-medium transition shadow-2xs">
+          ▶️ وظيفة: مشغلات الوسائط
+        </button>
+        <button type="button" data-quick-query="Notion" data-quick-mode="app"
+          class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 font-medium transition shadow-2xs">
+          📝 بدائل Notion
+        </button>
+        <button type="button" data-quick-query="تعديل صور" data-quick-mode="func"
+          class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 font-medium transition shadow-2xs">
+          🎨 وظيفة: تعديل الصور
+        </button>
+        <button type="button" data-quick-query="PDF" data-quick-mode="func"
+          class="quick-chip px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 font-medium transition shadow-2xs">
+          📄 وظيفة: قراءة وتحرير PDF
+        </button>
+      </div>
+
+      <!-- Optional Live App Store API Search -->
+      <div class="mt-4 flex items-center justify-center">
+        <button id="btnLiveAppStore" type="button"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition border border-indigo-200/70">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span>جلب نتائج حية من App Store (iTunes API)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Live API Results Box (Hidden by default) -->
+    <div id="liveApiSection" class="hidden mb-6 bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="radio" class="w-4 h-4 text-indigo-600"></i>
+          <h2 class="font-bold text-sm text-indigo-950">نتائج حية من متجر App Store</h2>
+          <span id="liveApiStatus" class="text-xs text-indigo-700"></span>
+        </div>
+        <button id="btnCloseLiveApi" type="button"
+          class="text-xs text-indigo-700 hover:text-indigo-950 font-medium">إخفاء</button>
+      </div>
+      <div id="liveApiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+
+    <!-- Reference App / Function Context Banner -->
+    <div id="contextBanner" class="hidden mb-6 bg-white border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-2xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div id="contextIcon"
+            class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl shrink-0">
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="contextBadge"
+                class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800"></span>
+              <span id="contextFunctionTag" class="text-xs font-medium text-slate-500"></span>
+            </div>
+            <h2 id="contextTitle" class="text-base sm:text-lg font-bold text-slate-900"></h2>
+            <p id="contextDesc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="btnResetAll" type="button"
+          class="self-start sm:self-center text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition shrink-0">
+          عرض كل التطبيقات
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters & Sort Toolbar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 mb-6 shadow-2xs">
+      <div class="flex flex-col gap-3">
+        <!-- Category / Function Pills -->
+        <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-100">
+          <button type="button" data-cat="all"
+            class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-900 text-white">الكل</button>
+          <button type="button" data-cat="media"
+            class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-slate-200">🎬 مشغلات الوسائط</button>
+          <button type="button" data-cat="notes"
+            class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-slate-200">📝 تدوين الملاحظات</button>
+          <button type="button" data-cat="photo"
+            class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-slate-200">🎨 تعديل الصور</button>
+          <button type="button" data-cat="pdf"
+            class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 text-slate-700 hover:bg-slate-200">📄 قراءة وتحرير PDF</button>
+        </div>
+
+        <!-- Pricing & Attribute Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+          <select id="pricingFilter"
+            class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none focus:border-blue-500">
+            <option value="all">كل نماذج التسعير</option>
+            <option value="free">مجاني بالكامل</option>
+            <option value="one-time">مدفوع لمرة واحدة</option>
+            <option value="freemium">مجاني + اشتراك / شراء</option>
+          </select>
+
+          <button id="toggleOpenSource" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
+            <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+            <span>مفتوح المصدر فقط</span>
+          </button>
+
+          <button id="toggleNoAds" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>بدون إعلانات</span>
+          </button>
+
+          </div>
+          <select id="sortBy"
+            class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none focus:border-blue-500">
+            <option value="similarity">الترتيب: الأكثر تشابهاً وظيفياً</option>
+            <option value="rating">الترتيب: الأعلى تقييماً</option>
+            <option value="price">الترتيب: الأقل تكلفة</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Counter -->
+    <div class="flex items-center justify-between mb-4 px-1">
+      <p id="resultsMeta" class="text-xs sm:text-sm text-slate-600 font-medium"></p>
+      <span class="text-xs text-slate-400">اضغط على "قارن" لاختيار حتى 3 تطبيقات</span>
+    </div>
+
+    <!-- Apps Grid -->
+    <div id="appsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-14 bg-white border border-slate-200 rounded-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-bold text-slate-800 mb-1">لم نجد تطبيقات مطابقة لهذه الفلاتر</h3>
+      <p class="text-sm text-slate-500 mb-4">جرب إزالة بعض الفلاتر أو استخدام البحث المباشر من App Store أعلاه.</p>
+      <button id="btnEmptyReset" type="button"
+        class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
+        إعادة ضبط البحث والفلاتر
+      </button>
+    </div>
+  </main>
+
+  <!-- Floating Compare Bar -->
+  <div id="compareBar"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700 px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+      <span class="text-xs font-semibold text-slate-300 shrink-0">المقارنة (<span id="compareCount">0</span>/3):</span>
+      <div id="comparePills" class="flex items-center gap-1.5"></div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btnClearCompare" type="button" class="text-xs text-slate-400 hover:text-white px-2 py-1">مسح</button>
+      <button id="btnOpenCompareModal" type="button"
+        class="px-3.5 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold transition">
+        قارن الآن
+      </button>
+    </div>
+  </div>
+
+  <!-- App Details Modal -->
+  <div id="detailsModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div id="modalIcon" class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-3xl overflow-hidden">
+          </div>
+          <div>
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-900"></h3>
+            <p id="modalSubtitle" class="text-xs text-slate-500"></p>
+          </div>
+        </div>
+        <button id="btnCloseDetails" type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="modalBadges" class="flex flex-wrap gap-1.5 mb-4"></div>
+      <p id="modalDesc" class="text-sm text-slate-700 leading-relaxed mb-4"></p>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4">
+        <h4 class="text-xs font-bold text-slate-800 mb-2">أبرز المميزات والوظائف:</h4>
+        <ul id="modalFeatures" class="space-y-1.5 text-xs text-slate-700"></ul>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+        <button id="modalFindSimilarBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+          <i data-lucide="git-compare" class="w-4 h-4"></i>
+          <span>اعرض البدائل المشابهة وظيفياً</span>
+        </button>
+        <a id="modalAppStoreLink" href="https://apps.apple.com" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+          <span>فتح في App Store</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare Modal -->
+  <div id="compareModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">مقارنة البدائل جنباً إلى جنب</h3>
+        <button id="btnCloseCompareModal" type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table id="compareTable" class="w-full text-right border-collapse text-xs sm:text-sm"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Apps Modal -->
+  <div id="savedModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-200 p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">قائمة التطبيقات المحفوظة</h3>
+        <button id="btnCloseSaved" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="savedList" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Suggest Alternative Modal -->
+  <div id="suggestModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">اقترح تطبيقاً بديلاً</h3>
+        <button id="btnCloseSuggest" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="suggestForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">اسم التطبيق</label>
+          <input id="sugName" type="text" required placeholder="مثال: Infuse أو MPV"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">الوظيفة / التصنيف</label>
+            <select id="sugCategory"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
+              <option value="media">مشغلات الوسائط</option>
+              <option value="notes">تدوين الملاحظات</option>
+              <option value="photo">تعديل الصور</option>
+              <option value="pdf">قراءة وتحرير PDF</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">نموذج التسعير</label>
+            <select id="sugPricing"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-500">
+              <option value="free">مجاني بالكامل</option>
+              <option value="one-time">مدفوع لمرة واحدة</option>
+              <option value="freemium">مجاني + اشتراك</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">الوظيفة الأساسية وميزة التطبيق</label>
+          <textarea id="sugDesc" rows="2" required placeholder="اشرح باختصار ماذا يفعل ولماذا يعتبر بديلاً جيداً..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+          <input id="sugOpenSource" type="checkbox" class="rounded border-slate-300 text-blue-600" />
+          <span>التطبيق مفتوح المصدر (Open Source)</span>
+        </label>
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+          إضافة إلى الدليل
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast"
+    class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+  </div>
+
+  <script>
+    const CATEGORY_META = {
+      media: {
+        label: 'مشغلات الوسائط والفيديو',
+        funcDesc: 'تشغيل ملفات الفيديو والصوت المحلية والشبكية (MKV, MP4, SMB) والترجمات.',
+        icon: '🎬'
+      },
+      notes: {
+        label: 'تدوين الملاحظات وإدارة المعرفة',
+        funcDesc: 'كتابة الملاحظات، تنظيم الأفكار، المزامنة، أو الكتابة بالقلم الرقمي.',
+        icon: '📝'
+      },
+      photo: {
+        label: 'تعديل وتحرير الصور',
+        funcDesc: 'تحسين الألوان، معالجة صور RAW، الفلاتر، وإزالة العناصر.',
+        icon: '🎨'
+      },
+      pdf: {
+        label: 'قراءة وتحرير ملفات PDF',
+        funcDesc: 'عرض المستندات، التوقيع، التعليق، وتعديل النصوص والنماذج.',
+        icon: '📄'
+      },
+      files: {
+        label: 'الأدوات والملفات',
+        funcDesc: 'إدارة الملفات والأدوات المساعدة.',
+        icon: '📁'
+      }
+    };
+
+    const INITIAL_APPS = [
+      {
+        id: 'vlc',
+        name: 'VLC for Mobile',
+        developer: 'VideoLAN',
+        category: 'media',
+        functionTitle: 'مشغل وسائط شامل بدون اشتراكات',
+        icon: '🧡',
+        pricingType: 'free',
+        priceLabel: 'مجاني بالكامل',
+        priceNumeric: 0,
+        openSource: true,
+        noAds: true,
+        arabicSupport: true,
+        rating: 4.8,
+        similarityBase: 98,
+        keywords: ['مشغل وسائط', 'فيديو', 'mkv', 'mp4', 'صوت', 'ترجمة', 'مفتوح المصدر', 'بث شبكي', 'media player'],
+        description: 'مشغل وسائط مجاني ومفتوح المصدر يدعم تشغيل أغلب صيغ الفيديو والصوت (MKV, AVI, MP4, FLAC) مباشرة دون تحويل أو اشتراك.',
+        features: [
+          'دعم شامل لصيغ الفيديو والصوت دون حزم إضافية',
+          'دعم الترجمات الخارجية (SRT/ASS) وضبط التزامن',
+          'بث عبر الشبكة المحلية (SMB, UPnP, FTP) ونقل Wi-Fi',
+          'مفتوح المصدر بالكامل وبدون أي إعلانات'
+        ],
+        bestFor: 'من يريد مشغلاً مجانياً ومفتوح المصدر يشغل كل الصيغ بلا قيود.',
+        appStoreUrl: 'https://apps.apple.com/app/vlc-media-player/id650377962'
+      },
+      {
+        id: 'infuse',
+        name: 'Infuse',
+        developer: 'Firecore',
+        category: 'media',
+        functionTitle: 'مشغل وسائط ومكتبة أفلام شبكية',
+        icon: '🎞️',
+        pricingType: 'freemium',
+        priceLabel: 'مجاني / Pro $0.99 شهرياً',
+        priceNumeric: 0.99,
+        openSource: false,
+        noAds: true,
+        arabicSupport: true,
+        rating: 4.9,
+        similarityBase: 94,
+        keywords: ['مشغل وسائط', 'فيديو', 'mkv', 'smb', 'dolby', 'مكتبة أفلام', 'media player'],
+        description: 'مشغل فيديو متطور يحول مجلداتك الشبكية والسحابية إلى مكتبة أفلام منظمة مع جلب تلقائي للأغلفة ودعم Dolby وDTS.',
+        features: [
+          'واجهة مكتبة سينمائية تجلب الملصقات والبيانات تلقائياً',
+          'بث سلس من SMB وWebDAV وPlex وJellyfin وGoogle Drive',
+          'دعم 4K HDR وDolby Vision في النسخة المدفوعة',
+          'مزامنة التقدم عبر أجهزة أبل (iCloud)'
+        ],
+        bestFor: 'من يبث الأفلام من سيرفر منزلي (NAS) أو سحابة ويريد واجهة منظمة.',
+        appStoreUrl: 'https://apps.apple.com/app/infuse/id1136220934'
+      },
+      {
+        id: 'outplayer',
+        name: 'Outplayer',
+        developer: 'Outplayer',
+        category: 'media',
+        functionTitle: 'مشغل فيديو سريع وخفيف لملفات iOS',
+        icon: '▶️',
+        pricingType: 'freemium',
+        priceLabel: 'مجاني + ترقية اختيارية',
+        priceNumeric: 1.99,
+        openSource: false,
+        noAds: true,
+        arabicSupport: false,
+        rating: 4.7,
+        similarityBase: 92,
+        keywords: ['مشغل وسائط', 'فيديو', '4k', 'hdr', 'صورة داخل صورة', 'pip', 'media player'],
+        description: 'مشغل فيديو خفيف وسريع متكامل مع تطبيق "الملفات" في iOS، يدعم تشغيل 4K HDR وميزة صورة داخل صورة.',
+        features: [
+          'تكامل ممتاز مع تطبيق Files دون نسخ الملفات',
+          'دعم صورة داخل صورة (Picture in Picture) والتشغيل بالخلفية',
+          'تخصيص متقدم لحجم ولون الترجمات',
+          'إيماءات سريعة للتحكم بالسطوع والصوت والتقديم'
+        ],
+        bestFor: 'من يشاهد الفيديوهات المحفوظة في تطبيق الملفات ويريد سرعة وبساطة.',
+        appStoreUrl: 'https://apps.apple.com/app/outplayer/id1449923287'
+      },
+      {
+        id: 'obsidian',
+        name: 'Obsidian',
+        developer: 'Dynalist Inc.',
+        category: 'notes',
+        functionTitle: 'ملاحظات Markdown محلية ومترابطة',
+        icon: '💎',
+        pricingType: 'free',
+        priceLabel: 'مجاني (Sync اختياري)',
+        priceNumeric: 0,
+        openSource: false,
+        noAds: true,
+        arabicSupport: true,
+        rating: 4.9,
+        similarityBase: 95,
+        keywords: ['ملاحظات', 'markdown', 'تدوين', 'معرفة', 'بديل notion', 'بدون اشتراك'],
+        description: 'تطبيق ملاحظات قوي يحفظ ملاحظاتك كملفات Markdown محلية تملكها بالكامل، مع ربط ذكي بين الأفكار ومئات الإضافات.',
+        features: [
+          'مجاني بالكامل للاستخدام الشخصي دون حدود للملاحظات',
+          'يعمل دون إنترنت والملفات تبقى على جهازك',
+          'رسم بياني تفاعلي (Graph View) لربط الملاحظات'
+        ],
+        bestFor: 'من يريد بديلاً سريعاً وخاصاً لـ Notion يملك فيه ملفاته.',
+        appStoreUrl: 'https://apps.apple.com/app/obsidian-connected-notes/id1557175442'
+      },
+      {
+        id: 'notion',
+        name: 'Notion',
+        developer: 'Notion Labs',
+        category: 'notes',
+        functionTitle: 'مساحة عمل وقواعد بيانات وملاحظات',
+        icon: '⬛',
+        pricingType: 'freemium',
+        priceLabel: 'مجاني / Plus $10 شهرياً',
+        priceNumeric: 10,
+        openSource: false,
+        noAds: true,
+        arabicSupport: true,
+        rating: 4.8,
+        similarityBase: 96,
+        keywords: ['ملاحظات', 'قواعد بيانات', 'مهام', 'فريق', 'تنظيم', 'workspace'],
+        description: 'مساحة عمل متكاملة تجمع بين الملاحظات، الجداول وقواعد البيانات، إدارة المشاريع، والمشاركة الجماعية.',
+        features: [
+          'قواعد بيانات مرنة (جداول، كانبان، تقويم)',
+          'مشاركة وتعاون فوري مع الفريق عبر الويب والتطبيق',
+          'خطة مجانية سخية للاستخدام الفردي'
+        ],
+        bestFor: 'الفرق والمشاريع التي تحتاج جداول وقواعد بيانات مرتبطة.',
+        appStoreUrl: 'https://apps.apple.com/app/notion-notes-tasks-ai/id1232780281'
+      },
+      {
+        id: 'snapseed',
+        name: 'Snapseed',
+        developer: 'Google',
+        category: 'photo',
+        functionTitle: 'تعديل صور احترافي مجاني بالكامل',
+        icon: '🍃',
+        pricingType: 'free',
+        priceLabel: 'مجاني بالكامل',
+        priceNumeric: 0,
+        openSource: false,
+        noAds: true,
+        arabicSupport: true,
+        rating: 4.8,
+        similarityBase: 95,
+        keywords: ['تعديل صور', 'فلاتر', 'raw', 'مجاني', 'بديل lightroom', 'تصميم'],
+        description: 'محرر صور قوي ومجاني بالكامل بدون إعلانات أو اشتراكات، يضم 29 أداة وفلتر تشمل تعديل RAW والمنحنيات.',
+        features: [
+          'مجاني 100% بدون أي اشتراك أو علامة مائية',
+          'يدعم تعديل ملفات RAW والمنحنيات (Curves)',
+          'أداة التعديل الانتقائي وإزالة العناصر غير المرغوبة'
+        ],
+        bestFor: 'من يريد بديلاً مجانياً قوياً لـ Lightroom دون أي اشتراك.',
+        appStoreUrl: 'https://apps.apple.com/app/snapseed/id439438619'
+      },
+      {
+        id: 'pdfexpert',
+        name: 'PDF Expert',
+        developer: 'Readdle',
+        category: 'pdf',
+        functionTitle: 'تحرير وتوقيع وتنظيم ملفات PDF',
+        icon: '📕',
+        pricingType: 'freemium',
+        priceLabel: 'مجاني للقراءة / اشتراك Pro',
+        priceNumeric: 6.67,
+        openSource: false,
+        noAds: true,
+        arabicSupport: true,
+        rating: 4.8,
+        similarityBase: 95,
+        keywords: ['pdf', 'تعديل pdf', 'توقيع', 'قراءة', 'مستندات'],
+        description: 'تطبيق متكامل لقراءة وتعديل ملفات PDF، يتيح تعديل النصوص والصور مباشرة، تعبئة النماذج، والتوقيع الإلكتروني.',
+        features: [
+          'قراءة سريعة ومريحة مع وضع القراءة الليلي',
+          'تعديل النصوص والصور والروابط داخل ملف PDF',
+          'دمج الصفحات وتوقيع العقود بسهولة'
+        ],
+        bestFor: 'من يحتاج تحريراً متقدماً لملفات PDF وتوقيع المستندات.',
+        appStoreUrl: 'https://apps.apple.com/app/pdf-expert-editor-reader/id743974925'
+      }
+    ];
+
+    const state = {
+      apps: [...INITIAL_APPS],
+      fromBackend: false,
+      searchMode: 'app',
+      query: '',
+      category: 'all',
+      pricing: 'all',
+      openSourceOnly: false,
+      noAdsOnly: false,
+      sortBy: 'similarity',
+      referenceApp: null,
+      compareIds: [],
+      savedIds: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('badilstore_saved') || '[]');
+      if (Array.isArray(saved)) state.savedIds = saved;
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('badilstore_saved', JSON.stringify(state.savedIds));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getCatInfo(categoryKey, fallbackTitle) {
+      return CATEGORY_META[categoryKey] || {
+        label: fallbackTitle || 'تطبيق App Store',
+        funcDesc: 'تطبيقات مشابهة تؤدي نفس الوظيفة بناءً على التحليل الدلالي.',
+        icon: '📱'
+      };
+    }
+
+    function pricingBadgeHtml(app) {
+      if (app.pricingType === 'free') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${app.priceLabel}</span>`;
+      }
+      if (app.pricingType === 'one-time') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">${app.priceLabel}</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">${app.priceLabel}</span>`;
+    }
+
+    function detectSearchContext() {
+      const q = state.query.trim().toLowerCase();
+      if (!q) {
+        state.referenceApp = null;
+        return;
+      }
+
+      const matchedApp = state.apps.find(a =>
+        a.name.toLowerCase().includes(q) || q.includes(a.name.toLowerCase().split(' ')[0])
+      );
+
+      if (state.searchMode === 'app' && matchedApp) {
+        state.referenceApp = matchedApp;
+        return;
+      }
+
+      state.referenceApp = null;
+    }
+
+    function computeMatchScore(app) {
+      if (state.fromBackend) return app.similarityBase;
+
+      const q = state.query.trim().toLowerCase();
+      if (state.referenceApp) {
+        if (app.id === state.referenceApp.id) return 100;
+        if (app.category === state.referenceApp.category) return app.similarityBase;
+        return 40;
+      }
+
+      if (!q) return app.similarityBase;
+
+      let score = 0;
+      if (app.name.toLowerCase().includes(q)) score += 50;
+      if (app.functionTitle.toLowerCase().includes(q)) score += 45;
+      if (app.description.toLowerCase().includes(q)) score += 30;
+      if (app.keywords.some(k => k.toLowerCase().includes(q) || q.includes(k.toLowerCase()))) score += 40;
+      if (getCatInfo(app.category).label.toLowerCase().includes(q)) score += 35;
+
+      if ((q.includes('فيديو') || q.includes('وسائط') || q.includes('افلام') || q.includes('أفلام') || q.includes('mkv')) && app.category === 'media') score += 40;
+      if ((q.includes('ملاحظ') || q.includes('نوت') || q.includes('تدوين') || q.includes('كتابة')) && app.category === 'notes') score += 40;
+      if ((q.includes('صور') || q.includes('فوتو') || q.includes('تصميم') || q.includes('فلاتر')) && app.category === 'photo') score += 40;
+      if ((q.includes('pdf') || q.includes('ملف') || q.includes('مستند') || q.includes('توقيع')) && app.category === 'pdf') score += 40;
+
+      return Math.min(99, score);
+    }
+
+    function getFilteredApps() {
+      if (!state.fromBackend) detectSearchContext();
+
+      let list = state.apps.map(app => ({
+        ...app,
+        computedScore: computeMatchScore(app)
+      }));
+
+      if (!state.fromBackend) {
+        if (state.referenceApp) {
+          list = list.filter(a => a.category === state.referenceApp.category && a.id !== state.referenceApp.id);
+        } else if (state.query.trim()) {
+          list = list.filter(a => a.computedScore >= 30);
+        }
+      }
+
+      if (state.category !== 'all') {
+        list = list.filter(a => a.category === state.category);
+      }
+      if (state.pricing !== 'all') {
+        list = list.filter(a => a.pricingType === state.pricing);
+      }
+      if (state.openSourceOnly) {
+        list = list.filter(a => a.openSource);
+      }
+      if (state.noAdsOnly) {
+        list = list.filter(a => a.noAds);
+      }
+
+      list.sort((a, b) => {
+        if (state.sortBy === 'rating') return b.rating - a.rating;
+        if (state.sortBy === 'price') return a.priceNumeric - b.priceNumeric;
+        return b.computedScore - a.computedScore || b.rating - a.rating;
+      });
+
+      return list;
+    }
+
+    function renderContextBanner() {
+      const banner = document.getElementById('contextBanner');
+      const q = state.query.trim();
+
+      if (state.referenceApp) {
+        const ref = state.referenceApp;
+        const cat = getCatInfo(ref.category, ref.functionTitle);
+        banner.classList.remove('hidden');
+        document.getElementById('contextIcon').innerHTML = ref.icon;
+        document.getElementById('contextBadge').textContent = 'تطبيق مرجعي — عرض البدائل المشابهة';
+        document.getElementById('contextFunctionTag').textContent = `الوظيفة المكتشفة: ${cat.label}`;
+        document.getElementById('contextTitle').textContent = `بدائل ${ref.name} (${ref.functionTitle})`;
+        document.getElementById('contextDesc').textContent = `يعرض النتائج التي تؤدي نفس وظيفة ${ref.name}: ${cat.funcDesc}`;
+      } else if (q) {
+        banner.classList.remove('hidden');
+        document.getElementById('contextIcon').textContent = '🎯';
+        document.getElementById('contextBadge').textContent = 'بحث حسب الوظيفة';
+        document.getElementById('contextFunctionTag').textContent = 'تطابق دلالي';
+        document.getElementById('contextTitle').textContent = `تطبيقات تؤدي وظيفة: "${state.query}"`;
+        document.getElementById('contextDesc').textContent = 'مرتبة حسب درجة التطابق الوظيفي. يمكنك استخدام الفلاتر أدناه لتحديد المجاني أو مفتوح المصدر.';
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderGrid() {
+      const apps = getFilteredApps();
+      renderContextBanner();
+
+      const grid = document.getElementById('appsGrid');
+      const empty = document.getElementById('emptyState');
+      const meta = document.getElementById('resultsMeta');
+
+      meta.textContent = `تم العثور على ${apps.length} تطبيق بديل ومشابه`;
+
+      if (apps.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        updateBadges();
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = apps.map(app => {
+        const isCompared = state.compareIds.includes(app.id);
+        const isSaved = state.savedIds.includes(app.id);
+        const catInfo = getCatInfo(app.category, app.functionTitle);
+
+        return `
+          <article class="app-card bg-white border ${isCompared ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200'} rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center text-2xl shrink-0 overflow-hidden">
+                    ${app.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-slate-900 text-base truncate">${app.name}</h3>
+                    <p class="text-xs text-slate-500 truncate">${app.developer} • ${catInfo.label}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 bg-amber-50 text-amber-700 px-2 py-0.5 rounded-lg text-xs font-bold shrink-0">
+                  <span>★</span>
+                  <span>${app.rating.toFixed(1)}</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                ${pricingBadgeHtml(app)}
+                ${app.openSource ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">مفتوح المصدر</span>` : ''}
+                ${app.arabicSupport ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">يدعم العربية</span>` : ''}
+                ${(state.referenceApp || state.query.trim()) ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700">تطابق ${app.computedScore}%</span>` : ''}
+              </div>
+
+              <p class="text-xs font-semibold text-slate-800 mb-1">${app.functionTitle}</p>
+              <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 mb-3">${app.description}</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="compare" data-id="${app.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${isCompared ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  ${isCompared ? '✓ في المقارنة' : '+ قارن'}
+                </button>
+                <button type="button" data-action="save" data-id="${app.id}" class="p-1.5 rounded-lg transition ${isSaved ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-500 hover:text-slate-800'}" title="حفظ في المفضلة">
+                  <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+                </button>
+              </div>
+              <button type="button" data-action="details" data-id="${app.id}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                <span>التفاصيل والمميزات</span>
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateBadges();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateBadges() {
+      document.getElementById('savedCountBadge').textContent = state.savedIds.length;
+      const bar = document.getElementById('compareBar');
+      const count = document.getElementById('compareCount');
+      const pills = document.getElementById('comparePills');
+
+      count.textContent = state.compareIds.length;
+      if (state.compareIds.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      pills.innerHTML = state.compareIds.map(id => {
+        const app = state.apps.find(a => a.id === id);
+        if (!app) return '';
+        return `
+          <span class="inline-flex items-center gap-1 bg-slate-800 border border-slate-700 text-xs px-2.5 py-1 rounded-lg shrink-0">
+            <span>${app.name}</span>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function openDetailsModal(id) {
+      const app = state.apps.find(a => a.id === id);
+      if (!app) return;
+
+      const catInfo = getCatInfo(app.category, app.functionTitle);
+      document.getElementById('modalIcon').innerHTML = app.icon;
+      document.getElementById('modalTitle').textContent = app.name;
+      document.getElementById('modalSubtitle').textContent = `${app.developer} • ${catInfo.label} • ★ ${app.rating.toFixed(1)}`;
+      document.getElementById('modalDesc').textContent = app.description;
+
+      const badges = [
+        pricingBadgeHtml(app),
+        app.openSource ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">مفتوح المصدر</span>` : '',
+        app.noAds ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">بدون إعلانات</span>` : '',
+        app.arabicSupport ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">يدعم العربية</span>` : ''
+      ].filter(Boolean).join('');
+      document.getElementById('modalBadges').innerHTML = badges;
+
+      document.getElementById('modalFeatures').innerHTML = app.features.map(f =>
+        `<li class="flex items-start gap-2"><span class="text-blue-600 font-bold">•</span><span>${f}</span></li>`
+      ).join('') + `<li class="flex items-start gap-2 pt-1 text-slate-900 font-semibold"><span class="text-emerald-600">✓</span><span>الأنسب لـ: ${app.bestFor}</span></li>`;
+
+      document.getElementById('modalAppStoreLink').href = app.appStoreUrl;
+      const simBtn = document.getElementById('modalFindSimilarBtn');
+      simBtn.dataset.appName = app.name;
+
+      document.getElementById('detailsModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openCompareModal() {
+      if (state.compareIds.length < 2) {
+        showToast('اختر تطبيقين على الأقل للمقارنة');
+        return;
+      }
+      const selected = state.compareIds.map(id => state.apps.find(a => a.id === id)).filter(Boolean);
+      const rows = [
+        { label: 'التطبيق', render: a => `<div class="flex items-center gap-2 font-bold text-slate-900"><span>${a.name}</span></div>` },
+        { label: 'الوظيفة الأساسية', render: a => a.functionTitle },
+        { label: 'نموذج التسعير', render: a => pricingBadgeHtml(a) },
+        { label: 'مفتوح المصدر', render: a => a.openSource ? '<span class="text-emerald-700 font-bold">نعم ✓</span>' : 'لا' },
+        { label: 'بدون إعلانات', render: a => a.noAds ? 'نعم ✓' : 'غير محدد' },
+        { label: 'التقييم', render: a => `★ ${a.rating.toFixed(1)}` },
+        { label: 'الأنسب لـ', render: a => `<span class="text-xs text-slate-700">${a.bestFor}</span>` }
+      ];
+
+      const table = document.getElementById('compareTable');
+      table.innerHTML = `
+        <tbody>
+          ${rows.map(r => `
+            <tr class="border-b border-slate-100">
+              <th class="py-3 px-3 text-slate-500 font-semibold bg-slate-50 w-36 align-top">${r.label}</th>
+              ${selected.map(a => `<td class="py-3 px-3 align-top">${r.render(a)}</td>`).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+      document.getElementById('compareModal').classList.remove('hidden');
+    }
+
+    function openSavedModal() {
+      const listEl = document.getElementById('savedList');
+      if (state.savedIds.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">لم تحفظ أي تطبيقات بعد. اضغط على أيقونة الحفظ في أي بطاقة.</p>`;
+      } else {
+        listEl.innerHTML = state.savedIds.map(id => {
+          const app = state.apps.find(a => a.id === id);
+          if (!app) return '';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center overflow-hidden shrink-0">${app.icon}</div>
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-slate-900 truncate">${app.name}</p>
+                  <p class="text-xs text-slate-500 truncate">${app.priceLabel}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-saved-open="${app.id}" class="text-xs font-semibold text-blue-600 hover:underline">عرض</button>
+                <button type="button" data-saved-remove="${app.id}" class="text-xs text-rose-600 hover:underline">إزالة</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('savedModal').classList.remove('hidden');
+    }
+
+    async function fetchLiveAppStore() {
+      const q = document.getElementById('searchInput').value.trim() || 'media player';
+      const section = document.getElementById('liveApiSection');
+      const status = document.getElementById('liveApiStatus');
+      const grid = document.getElementById('liveApiGrid');
+
+      section.classList.remove('hidden');
+      status.textContent = 'جاري الاتصال بـ App Store...';
+      grid.innerHTML = '';
+
+      try {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=software&country=sa&limit=6`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const items = data.results || [];
+
+        if (items.length === 0) {
+          status.textContent = 'لم يتم العثور على نتائج في المتجر لهذه الكلمة.';
+          return;
+        }
+
+        status.textContent = `تم جلب ${items.length} تطبيقات مباشرة`;
+        grid.innerHTML = items.map(item => `
+          <div class="bg-white border border-indigo-100 rounded-xl p-3 flex items-center justify-between gap-2.5 shadow-2xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${item.artworkUrl60}" alt="${item.trackName}" class="w-11 h-11 rounded-xl border border-slate-200 shrink-0" />
+              <div class="min-w-0">
+                <p class="font-bold text-xs text-slate-900 truncate">${item.trackName}</p>
+                <p class="text-[11px] text-slate-500 truncate">${item.primaryGenreName} • ${item.formattedPrice || 'مجاني'}</p>
+              </div>
+            </div>
+            <a href="${item.trackViewUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigo-700 hover:underline shrink-0">عرض</a>
+          </div>
+        `).join('');
+      } catch (err) {
+        status.textContent = 'تعذر الاتصال المباشر بـ iTunes API من المتصفح، يمكنك الاعتماد على قاعدة البدائل المحلية أدناه.';
+      }
+    }
+
+    function mapBackendApp(item) {
+      const fullText = `${item.name || ''} ${item.category || ''} ${(item.description || '').slice(0, 300)}`.toLowerCase();
+      const categoryText = String(item.category || '').toLowerCase();
+      const category = /(video|player|mkv|vlc|media|mp4|audio|music)/.test(fullText) ? 'media'
+        : /(pdf|acrobat|reader|scanner|document)/.test(fullText) ? 'pdf'
+          : /(note|markdown|notion|obsidian|journal|writing)/.test(fullText) || categoryText.includes('productivity') || categoryText.includes('business') ? 'notes'
+            : categoryText.includes('photo') || /(photo|camera|raw|lightroom|filter|editor)/.test(fullText) ? 'photo'
+              : categoryText.includes('utilities') ? 'files'
+                : 'media';
+      const pricingType = item.pricing_type || 'free';
+      const catInfo = getCatInfo(category, item.category);
+      return {
+        id: String(item.apple_id),
+        name: item.name,
+        developer: item.developer || 'App Store',
+        category,
+        functionTitle: item.category || catInfo.label,
+        icon: item.icon_url ? `<img src="${item.icon_url}" alt="${item.name}" class="w-11 h-11 rounded-xl object-cover" />` : catInfo.icon,
+        pricingType,
+        priceLabel: item.price_label || 'Free',
+        priceNumeric: pricingType === 'free' ? 0 : 4.99,
+        openSource: Boolean(item.is_open_source),
+        noAds: true,
+        arabicSupport: false,
+        rating: Number(item.rating) || 0,
+        similarityBase: Number(item.similarity_score) || 75,
+        keywords: [item.name, item.category || ''],
+        description: item.description || 'تطبيق من متجر App Store',
+        features: [item.description ? item.description.slice(0, 180) + '...' : 'متوفر على App Store'],
+        bestFor: 'بديل مشابه وظيفياً بناءً على التحليل الدلالي',
+        appStoreUrl: item.store_url || 'https://apps.apple.com'
+      };
+    }
+
+    async function searchFromBackend() {
+      const q = searchInput.value.trim();
+      if (!q) {
+        state.fromBackend = false;
+        state.apps = [...INITIAL_APPS];
+        state.referenceApp = null;
+        renderGrid();
+        return;
+      }
+
+      try {
+        const params = new URLSearchParams({
+          q,
+          mode: state.searchMode,
+          pricing: state.pricing,
+          openSource: String(state.openSourceOnly)
+        });
+        const response = await fetch(`/api/alternatives?${params}`);
+        if (!response.ok) throw new Error('Backend search failed');
+        const data = await response.json();
+
+        state.fromBackend = true;
+        state.apps = (data.alternatives || []).map(mapBackendApp);
+        state.referenceApp = data.referenceApp ? mapBackendApp({
+          apple_id: data.referenceApp.appleId,
+          name: data.referenceApp.name,
+          developer: data.referenceApp.developer,
+          category: data.referenceApp.category,
+          pricing_type: 'free',
+          price_label: data.referenceApp.formattedPrice,
+          rating: data.referenceApp.rating,
+          description: data.referenceApp.description,
+          icon_url: data.referenceApp.icon,
+          store_url: data.referenceApp.storeUrl
+        }) : null;
+
+        renderGrid();
+      } catch {
+        showToast('تعذر الاتصال بالخادم المحلي');
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('modeByApp').addEventListener('click', () => {
+      state.searchMode = 'app';
+      document.getElementById('modeByApp').className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm';
+      document.getElementById('modeByFunc').className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+      document.getElementById('searchInput').placeholder = 'مثال: VLC، Infuse، Notion، Lightroom...';
+    });
+
+    document.getElementById('modeByFunc').addEventListener('click', () => {
+      state.searchMode = 'func';
+      document.getElementById('modeByFunc').className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm';
+      document.getElementById('modeByApp').className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+      document.getElementById('searchInput').placeholder = 'صف الوظيفة: مشغل وسائط MKV، تدوين ملاحظات، تعديل صور...';
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('btnClearSearch');
+
+    searchInput.addEventListener('input', (e) => {
+      state.query = e.target.value;
+      clearBtn.classList.toggle('hidden', !state.query);
+      if (!state.query.trim()) {
+        state.fromBackend = false;
+        state.apps = [...INITIAL_APPS];
+        state.referenceApp = null;
+        renderGrid();
+      }
+    });
+
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.query = searchInput.value;
+      searchFromBackend();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      resetAll();
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = btn.dataset.quickQuery;
+        const mode = btn.dataset.quickMode;
+        if (mode === 'app') document.getElementById('modeByApp').click();
+        else document.getElementById('modeByFunc').click();
+        searchInput.value = q;
+        state.query = q;
+        state.category = 'all';
+        document.querySelectorAll('.cat-pill').forEach(p => {
+          const active = p.dataset.cat === 'all';
+          p.className = `cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+        });
+        clearBtn.classList.remove('hidden');
+        searchFromBackend();
+      });
+    });
+
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        state.category = pill.dataset.cat;
+        document.querySelectorAll('.cat-pill').forEach(p => {
+          const active = p.dataset.cat === state.category;
+          p.className = `cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+        });
+        renderGrid();
+      });
+    });
+
+    document.getElementById('pricingFilter').addEventListener('change', (e) => {
+      state.pricing = e.target.value;
+      if (state.fromBackend && state.query.trim()) searchFromBackend();
+      else renderGrid();
+    });
+
+    document.getElementById('sortBy').addEventListener('change', (e) => {
+      state.sortBy = e.target.value;
+      renderGrid();
+    });
+
+    document.getElementById('toggleOpenSource').addEventListener('click', (e) => {
+      state.openSourceOnly = !state.openSourceOnly;
+      e.currentTarget.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${state.openSourceOnly ? 'bg-purple-600 text-white border-purple-600' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}`;
+      if (state.fromBackend && state.query.trim()) searchFromBackend();
+      else renderGrid();
+    });
+
+    document.getElementById('toggleNoAds').addEventListener('click', (e) => {
+      state.noAdsOnly = !state.noAdsOnly;
+      e.currentTarget.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${state.noAdsOnly ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}`;
+      renderGrid();
+    });
+
+    function resetAll() {
+      searchInput.value = '';
+      state.query = '';
+      state.fromBackend = false;
+      state.apps = [...INITIAL_APPS];
+      state.category = 'all';
+      state.pricing = 'all';
+      state.openSourceOnly = false;
+      state.noAdsOnly = false;
+      state.referenceApp = null;
+      document.getElementById('pricingFilter').value = 'all';
+      document.getElementById('toggleOpenSource').className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition';
+      document.getElementById('toggleNoAds').className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition';
+      document.querySelectorAll('.cat-pill').forEach(p => {
+        const active = p.dataset.cat === 'all';
+        p.className = `cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+      });
+      clearBtn.classList.add('hidden');
+      renderGrid();
+    }
+
+    document.getElementById('btnResetAll').addEventListener('click', resetAll);
+    document.getElementById('btnEmptyReset').addEventListener('click', resetAll);
+
+    document.getElementById('appsGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === 'compare') {
+        if (state.compareIds.includes(id)) {
+          state.compareIds = state.compareIds.filter(x => x !== id);
+        } else {
+          if (state.compareIds.length >= 3) {
+            showToast('الحد الأقصى للمقارنة 3 تطبيقات');
+            return;
+          }
+          state.compareIds.push(id);
+        }
+        renderGrid();
+      } else if (action === 'save') {
+        if (state.savedIds.includes(id)) {
+          state.savedIds = state.savedIds.filter(x => x !== id);
+          showToast('تمت الإزالة من المحفوظات');
+        } else {
+          state.savedIds.push(id);
+          showToast('تم الحفظ في قائمة المحفوظات');
+        }
+        saveState();
+        renderGrid();
+      } else if (action === 'details') {
+        openDetailsModal(id);
+      }
+    });
+
+    document.getElementById('btnClearCompare').addEventListener('click', () => {
+      state.compareIds = [];
+      renderGrid();
+    });
+
+    document.getElementById('btnOpenCompareModal').addEventListener('click', openCompareModal);
+    document.getElementById('btnCloseCompareModal').addEventListener('click', () => document.getElementById('compareModal').classList.add('hidden'));
+    document.getElementById('btnCloseDetails').addEventListener('click', () => document.getElementById('detailsModal').classList.add('hidden'));
+
+    document.getElementById('modalFindSimilarBtn').addEventListener('click', (e) => {
+      const name = e.currentTarget.dataset.appName;
+      document.getElementById('detailsModal').classList.add('hidden');
+      document.getElementById('modeByApp').click();
+      searchInput.value = name;
+      state.query = name;
+      clearBtn.classList.remove('hidden');
+      searchFromBackend();
+    });
+
+    document.getElementById('btnOpenSaved').addEventListener('click', openSavedModal);
+    document.getElementById('btnCloseSaved').addEventListener('click', () => document.getElementById('savedModal').classList.add('hidden'));
+
+    document.getElementById('savedList').addEventListener('click', (e) => {
+      const openId = e.target.dataset.savedOpen;
+      const removeId = e.target.dataset.savedRemove;
+      if (openId) {
+        document.getElementById('savedModal').classList.add('hidden');
+        openDetailsModal(openId);
+      } else if (removeId) {
+        state.savedIds = state.savedIds.filter(x => x !== removeId);
+        saveState();
+        openSavedModal();
+        renderGrid();
+      }
+    });
+
+    document.getElementById('btnOpenSuggest').addEventListener('click', () => document.getElementById('suggestModal').classList.remove('hidden'));
+    document.getElementById('btnCloseSuggest').addEventListener('click', () => document.getElementById('suggestModal').classList.add('hidden'));
+
+    document.getElementById('suggestForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('sugName').value.trim();
+      const category = document.getElementById('sugCategory').value;
+      const pricingType = document.getElementById('sugPricing').value;
+      const desc = document.getElementById('sugDesc').value.trim();
+      const openSource = document.getElementById('sugOpenSource').checked;
+
+      const priceLabels = {
+        free: 'مجاني بالكامل',
+        'one-time': 'مدفوع لمرة واحدة',
+        freemium: 'مجاني + اشتراك'
+      };
+
+      const newApp = {
+        id: 'custom_' + Date.now(),
+        name,
+        developer: 'مقترح من المجتمع',
+        category,
+        functionTitle: getCatInfo(category).label,
+        icon: getCatInfo(category).icon,
+        pricingType,
+        priceLabel: priceLabels[pricingType],
+        priceNumeric: pricingType === 'free' ? 0 : 4.99,
+        openSource,
+        noAds: true,
+        arabicSupport: true,
+        rating: 4.5,
+        similarityBase: 88,
+        keywords: [name.toLowerCase(), getCatInfo(category).label],
+        description: desc,
+        features: [desc, 'تمت إضافته بواسطة المستخدم'],
+        bestFor: 'تجربة بديل مقترح حديثاً',
+        appStoreUrl: 'https://apps.apple.com'
+      };
+
+      state.apps.unshift(newApp);
+      document.getElementById('suggestModal').classList.add('hidden');
+      e.target.reset();
+      showToast(`تمت إضافة "${name}" إلى الدليل بنجاح`);
+      renderGrid();
+    });
+
+    document.getElementById('btnLiveAppStore').addEventListener('click', fetchLiveAppStore);
+    document.getElementById('btnCloseLiveApi').addEventListener('click', () => document.getElementById('liveApiSection').classList.add('hidden'));
+
+    renderGrid();
+  </script>
+</body>
+
+</html>

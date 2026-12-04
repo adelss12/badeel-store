@@ -1,0 +1,17 @@
+{
+  "name": "appstore",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "appStoreEngine.js",
+  "scripts": {
+    "start": "node appStoreEngine.js",
+    "seed": "node seed.js",
+    "check": "node --check appStoreEngine.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
