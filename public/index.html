@@ -113,7 +113,7 @@
           <div class="pr-3 pl-2 text-slate-400">
             <i data-lucide="search" class="w-5 h-5"></i>
           </div>
-          <input id="searchInput" type="text" placeholder="مثال: VLC، مشغل وسائط، بديل Notion، تعديل صور..."
+          <input id="searchInput" type="text" maxlength="300" placeholder="مثال: VLC، مشغل وسائط، بديل Notion، تعديل صور..."
             class="w-full py-2.5 px-1 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent" />
           <button id="btnClearSearch" type="button" class="hidden p-2 text-slate-400 hover:text-slate-600"
             title="مسح البحث">
@@ -680,14 +680,35 @@
       };
     }
 
+    function escapeHtml(value) {
+      const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(value ?? '').replace(/[&<>"']/g, char => entities[char]);
+    }
+
+    function safeAppleUrl(value, image = false) {
+      try {
+        const url = new URL(value);
+        const host = url.hostname.toLowerCase();
+        const allowed = image
+          ? host === 'mzstatic.com' || host.endsWith('.mzstatic.com')
+          : host === 'apps.apple.com' || host === 'itunes.apple.com';
+        if (allowed && url.protocol === 'https:' && !url.username && !url.password && !url.port) {
+          return url.href;
+        }
+      } catch {
+        // Use a safe fallback for missing or invalid URLs.
+      }
+      return image ? '' : 'https://apps.apple.com/';
+    }
+
     function pricingBadgeHtml(app) {
       if (app.pricingType === 'free') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${app.priceLabel}</span>`;
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(app.priceLabel)}</span>`;
       }
       if (app.pricingType === 'one-time') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">${app.priceLabel}</span>`;
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(app.priceLabel)}</span>`;
       }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">${app.priceLabel}</span>`;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml(app.priceLabel)}</span>`;
     }
 
     function detectSearchContext() {
@@ -831,8 +852,8 @@
                     ${app.icon}
                   </div>
                   <div class="min-w-0">
-                    <h3 class="font-bold text-slate-900 text-base truncate">${app.name}</h3>
-                    <p class="text-xs text-slate-500 truncate">${app.developer} • ${catInfo.label}</p>
+                    <h3 class="font-bold text-slate-900 text-base truncate">${escapeHtml(app.name)}</h3>
+                    <p class="text-xs text-slate-500 truncate">${escapeHtml(app.developer)} • ${escapeHtml(catInfo.label)}</p>
                   </div>
                 </div>
                 <div class="flex items-center gap-1 bg-amber-50 text-amber-700 px-2 py-0.5 rounded-lg text-xs font-bold shrink-0">
@@ -848,20 +869,20 @@
                 ${(state.referenceApp || state.query.trim()) ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700">تطابق ${app.computedScore}%</span>` : ''}
               </div>
 
-              <p class="text-xs font-semibold text-slate-800 mb-1">${app.functionTitle}</p>
-              <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 mb-3">${app.description}</p>
+              <p class="text-xs font-semibold text-slate-800 mb-1">${escapeHtml(app.functionTitle)}</p>
+              <p class="text-xs text-slate-600 leading-relaxed line-clamp-2 mb-3">${escapeHtml(app.description)}</p>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <button type="button" data-action="compare" data-id="${app.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${isCompared ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                <button type="button" data-action="compare" data-id="${escapeHtml(app.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${isCompared ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
                   ${isCompared ? '✓ في المقارنة' : '+ قارن'}
                 </button>
-                <button type="button" data-action="save" data-id="${app.id}" class="p-1.5 rounded-lg transition ${isSaved ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-500 hover:text-slate-800'}" title="حفظ في المفضلة">
+                <button type="button" data-action="save" data-id="${escapeHtml(app.id)}" class="p-1.5 rounded-lg transition ${isSaved ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-500 hover:text-slate-800'}" title="حفظ في المفضلة">
                   <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
                 </button>
               </div>
-              <button type="button" data-action="details" data-id="${app.id}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+              <button type="button" data-action="details" data-id="${escapeHtml(app.id)}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
                 <span>التفاصيل والمميزات</span>
                 <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
               </button>
@@ -891,7 +912,7 @@
         if (!app) return '';
         return `
           <span class="inline-flex items-center gap-1 bg-slate-800 border border-slate-700 text-xs px-2.5 py-1 rounded-lg shrink-0">
-            <span>${app.name}</span>
+            <span>${escapeHtml(app.name)}</span>
           </span>
         `;
       }).join('');
@@ -916,10 +937,10 @@
       document.getElementById('modalBadges').innerHTML = badges;
 
       document.getElementById('modalFeatures').innerHTML = app.features.map(f =>
-        `<li class="flex items-start gap-2"><span class="text-blue-600 font-bold">•</span><span>${f}</span></li>`
-      ).join('') + `<li class="flex items-start gap-2 pt-1 text-slate-900 font-semibold"><span class="text-emerald-600">✓</span><span>الأنسب لـ: ${app.bestFor}</span></li>`;
+        `<li class="flex items-start gap-2"><span class="text-blue-600 font-bold">•</span><span>${escapeHtml(f)}</span></li>`
+      ).join('') + `<li class="flex items-start gap-2 pt-1 text-slate-900 font-semibold"><span class="text-emerald-600">✓</span><span>الأنسب لـ: ${escapeHtml(app.bestFor)}</span></li>`;
 
-      document.getElementById('modalAppStoreLink').href = app.appStoreUrl;
+      document.getElementById('modalAppStoreLink').href = safeAppleUrl(app.appStoreUrl);
       const simBtn = document.getElementById('modalFindSimilarBtn');
       simBtn.dataset.appName = app.name;
 
@@ -934,13 +955,13 @@
       }
       const selected = state.compareIds.map(id => state.apps.find(a => a.id === id)).filter(Boolean);
       const rows = [
-        { label: 'التطبيق', render: a => `<div class="flex items-center gap-2 font-bold text-slate-900"><span>${a.name}</span></div>` },
-        { label: 'الوظيفة الأساسية', render: a => a.functionTitle },
+        { label: 'التطبيق', render: a => `<div class="flex items-center gap-2 font-bold text-slate-900"><span>${escapeHtml(a.name)}</span></div>` },
+        { label: 'الوظيفة الأساسية', render: a => escapeHtml(a.functionTitle) },
         { label: 'نموذج التسعير', render: a => pricingBadgeHtml(a) },
         { label: 'مفتوح المصدر', render: a => a.openSource ? '<span class="text-emerald-700 font-bold">نعم ✓</span>' : 'لا' },
         { label: 'بدون إعلانات', render: a => a.noAds ? 'نعم ✓' : 'غير محدد' },
         { label: 'التقييم', render: a => `★ ${a.rating.toFixed(1)}` },
-        { label: 'الأنسب لـ', render: a => `<span class="text-xs text-slate-700">${a.bestFor}</span>` }
+        { label: 'الأنسب لـ', render: a => `<span class="text-xs text-slate-700">${escapeHtml(a.bestFor)}</span>` }
       ];
 
       const table = document.getElementById('compareTable');
@@ -970,13 +991,13 @@
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-lg flex items-center justify-center overflow-hidden shrink-0">${app.icon}</div>
                 <div class="min-w-0">
-                  <p class="font-bold text-sm text-slate-900 truncate">${app.name}</p>
-                  <p class="text-xs text-slate-500 truncate">${app.priceLabel}</p>
+                  <p class="font-bold text-sm text-slate-900 truncate">${escapeHtml(app.name)}</p>
+                  <p class="text-xs text-slate-500 truncate">${escapeHtml(app.priceLabel)}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <button type="button" data-saved-open="${app.id}" class="text-xs font-semibold text-blue-600 hover:underline">عرض</button>
-                <button type="button" data-saved-remove="${app.id}" class="text-xs text-rose-600 hover:underline">إزالة</button>
+                <button type="button" data-saved-open="${escapeHtml(app.id)}" class="text-xs font-semibold text-blue-600 hover:underline">عرض</button>
+                <button type="button" data-saved-remove="${escapeHtml(app.id)}" class="text-xs text-rose-600 hover:underline">إزالة</button>
               </div>
             </div>
           `;
@@ -1011,13 +1032,13 @@
         grid.innerHTML = items.map(item => `
           <div class="bg-white border border-indigo-100 rounded-xl p-3 flex items-center justify-between gap-2.5 shadow-2xs">
             <div class="flex items-center gap-2.5 min-w-0">
-              <img src="${item.artworkUrl60}" alt="${item.trackName}" class="w-11 h-11 rounded-xl border border-slate-200 shrink-0" />
+              <img src="${escapeHtml(safeAppleUrl(item.artworkUrl60, true))}" alt="${escapeHtml(item.trackName)}" class="w-11 h-11 rounded-xl border border-slate-200 shrink-0" />
               <div class="min-w-0">
-                <p class="font-bold text-xs text-slate-900 truncate">${item.trackName}</p>
-                <p class="text-[11px] text-slate-500 truncate">${item.primaryGenreName} • ${item.formattedPrice || 'مجاني'}</p>
+                <p class="font-bold text-xs text-slate-900 truncate">${escapeHtml(item.trackName)}</p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(item.primaryGenreName)} • ${escapeHtml(item.formattedPrice || 'مجاني')}</p>
               </div>
             </div>
-            <a href="${item.trackViewUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigo-700 hover:underline shrink-0">عرض</a>
+            <a href="${escapeHtml(safeAppleUrl(item.trackViewUrl))}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigo-700 hover:underline shrink-0">عرض</a>
           </div>
         `).join('');
       } catch (err) {
@@ -1036,13 +1057,14 @@
                 : 'media';
       const pricingType = item.pricing_type || 'free';
       const catInfo = getCatInfo(category, item.category);
+      const iconUrl = safeAppleUrl(item.icon_url, true);
       return {
         id: String(item.apple_id),
         name: item.name,
         developer: item.developer || 'App Store',
         category,
         functionTitle: item.category || catInfo.label,
-        icon: item.icon_url ? `<img src="${item.icon_url}" alt="${item.name}" class="w-11 h-11 rounded-xl object-cover" />` : catInfo.icon,
+        icon: iconUrl ? `<img src="${escapeHtml(iconUrl)}" alt="${escapeHtml(item.name)}" class="w-11 h-11 rounded-xl object-cover" />` : catInfo.icon,
         pricingType,
         priceLabel: item.price_label || 'Free',
         priceNumeric: pricingType === 'free' ? 0 : 4.99,
@@ -1077,6 +1099,10 @@
           openSource: String(state.openSourceOnly)
         });
         const response = await fetch(`/api/alternatives?${params}`);
+        if (response.status === 429) {
+          showToast('طلبات البحث كثيرة الآن، حاول مرة أخرى بعد قليل');
+          return;
+        }
         if (!response.ok) throw new Error('Backend search failed');
         const data = await response.json();
 
@@ -1097,7 +1123,7 @@
 
         renderGrid();
       } catch {
-        showToast('تعذر الاتصال بالخادم المحلي');
+        showToast('تعذر إكمال البحث. حاول مرة أخرى بعد قليل');
       }
     }
 

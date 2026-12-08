@@ -6,6 +6,7 @@
   "main": "appStoreEngine.js",
   "scripts": {
     "start": "node appStoreEngine.js",
+    "start:local": "node start-local.js",
     "seed": "node seed.js",
     "check": "node --check appStoreEngine.js"
   },
